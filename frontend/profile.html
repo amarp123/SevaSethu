@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — SetuAI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    :root{--accent:#1D4ED8;--green:#15803D;--orange:#FF671F;}
+    body{background:#F1F5F9}
+    .pro-grid{display:grid;grid-template-columns:320px 1fr;gap:24px;padding:28px 0 80px;align-items:start}
+    @media(max-width:960px){.pro-grid{grid-template-columns:1fr}}
+
+    /* Sidebar */
+    .pcard{background:#fff;border:1.5px solid #E2E8F0;border-radius:20px;padding:24px;box-shadow:0 4px 16px rgba(11,37,69,0.06)}
+    .pcard+.pcard{margin-top:16px}
+    .pcard.sticky{position:sticky;top:82px}
+
+    /* Hero identity */
+    .p-hero{background:linear-gradient(135deg,#0B2545,#1D4ED8);border-radius:16px;padding:24px;text-align:center;margin-bottom:0;color:#fff}
+    .p-avatar{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 12px;border:3px solid rgba(255,255,255,0.3)}
+    .p-name{font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:2px}
+    .p-phone{font-size:0.78rem;color:rgba(255,255,255,0.6)}
+    .p-status{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:100px;font-size:0.7rem;font-weight:700;margin-top:10px}
+    .p-status.complete{background:rgba(16,185,129,0.2);color:#6EE7B7}
+    .p-status.pending{background:rgba(251,191,36,0.2);color:#FCD34D}
+
+    /* Completeness bar */
+    .comp-bar{height:6px;background:rgba(255,255,255,0.15);border-radius:3px;margin:14px 0 6px;overflow:hidden}
+    .comp-bar__fill{height:100%;background:linear-gradient(to right,#34D399,#10B981);border-radius:3px;transition:width 0.6s ease}
+    .comp-pct{font-size:0.72rem;color:rgba(255,255,255,0.55);text-align:right}
+
+    /* Profile fields */
+    .pfield-list{display:flex;flex-direction:column;gap:2px}
+    .pfield{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F1F5F9}
+    .pfield:last-child{border-bottom:none}
+    .pfield__key{font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#94A3B8;width:90px;flex-shrink:0}
+    .pfield__val{font-weight:700;color:#0B2545;font-size:0.85rem;flex:1}
+
+    /* Document items */
+    .doc-list{display:flex;flex-direction:column;gap:8px}
+    .doc-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1.5px solid}
+    .doc-item.ok{border-color:#BBF7D0;background:#F0FDF4}
+    .doc-item.warn{border-color:#FDE68A;background:#FEFCE8}
+    .doc-item__ico{font-size:1.4rem;flex-shrink:0}
+    .doc-item__body{flex:1}
+    .doc-item__name{font-size:0.82rem;font-weight:700;color:#0B2545}
+    .doc-item__meta{font-size:0.7rem;color:#64748B;margin-top:2px}
+    .doc-item__badge{font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:100px;flex-shrink:0}
+    .doc-item.ok .doc-item__badge{background:#DCFCE7;color:#15803D}
+    .doc-item.warn .doc-item__badge{background:#FEF3C7;color:#92400E}
+
+    /* Unlock prompt cards */
+    .unlock-card{border:2px dashed #CBD5E1;border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.2s;text-decoration:none}
+    .unlock-card:hover{border-color:#1D4ED8;background:#EFF6FF;text-decoration:none}
+    .unlock-card__ico{font-size:1.6rem;flex-shrink:0}
+    .unlock-card__body{flex:1}
+    .unlock-card__title{font-size:0.82rem;font-weight:800;color:#0B2545}
+    .unlock-card__sub{font-size:0.72rem;color:#64748B;margin-top:2px}
+    .unlock-card__count{font-size:0.72rem;font-weight:800;color:#FF671F}
+
+    /* Right panel */
+    .section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+    .section-title{font-size:1.1rem;font-weight:800;color:#0B2545}
+    .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+    .fchip{padding:6px 16px;border-radius:100px;font-size:0.8rem;font-weight:700;border:1.5px solid #E2E8F0;background:#fff;color:#475569;cursor:pointer;transition:all 0.2s;font-family:inherit}
+    .fchip:hover{border-color:#1D4ED8;color:#1D4ED8}
+    .fchip.on{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
+
+    /* Match cards */
+    .match-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+    .mc{background:#fff;border:1.5px solid #E2E8F0;border-radius:16px;padding:18px;cursor:pointer;transition:all 0.22s;display:flex;flex-direction:column;gap:8px}
+    .mc:hover{border-color:#1D4ED8;box-shadow:0 8px 28px rgba(11,37,69,0.1);transform:translateY(-2px)}
+    .mc__top{display:flex;align-items:center;justify-content:space-between}
+    .mc__cat{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#94A3B8}
+    .mc__title{font-size:0.9rem;font-weight:800;color:#0B2545;line-height:1.35}
+    .mc__desc{font-size:0.78rem;color:#64748B;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .mc__footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px;border-top:1px solid #F1F5F9}
+    .mc__meta{font-size:0.72rem;color:#94A3B8}
+    .mc__state-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+    .mc__state-dot.central{background:#1D4ED8}
+    .mc__state-dot.state{background:#059669}
+
+    /* Empty & loading */
+    .empty-state{text-align:center;padding:60px 20px;background:#fff;border-radius:16px;border:1.5px solid #E2E8F0}
+    .empty-icon{font-size:3.5rem;margin-bottom:14px}
+
+    /* Insight bar */
+    .insight{background:linear-gradient(135deg,#0B2545,#1E3A8A);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:16px;margin-bottom:20px}
+    .insight__icon{font-size:2rem;flex-shrink:0}
+    .insight__text{flex:1;color:rgba(255,255,255,0.85);font-size:0.85rem;line-height:1.5}
+    .insight__text strong{color:#fff}
+  </style>
+</head>
+<body>
+<header class="gov-topbar">
+  <div class="gov-topbar__inner">
+    <div class="gov-topbar__left"><span class="gov-topbar__flag"></span><span>भारत सरकार | Government of India</span></div>
+    <div class="gov-topbar__right"><button class="nav__lang-toggle" id="lang-toggle">ಕ / EN</button></div>
+  </div>
+</header>
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="/" class="nav__logo">
+      <div class="nav__logo-badge">🇮🇳</div>
+      <div><span class="nav__logo-title">SetuAI</span><span class="nav__logo-subtitle">Citizen Scheme Discovery</span></div>
+    </a>
+    <ul class="nav__links">
+      <li><a href="/" class="nav__link">Home</a></li>
+      <li><a href="schemes.html" class="nav__link">Browse</a></li>
+      <li><a href="profile.html" class="nav__link active">My Profile</a></li>
+    </ul>
+    <div class="nav__actions">
+      <a href="onboarding.html" class="btn btn--ghost btn--sm">+ Add Document</a>
+      <button class="btn btn--primary btn--sm" onclick="P.logout()">Sign Out</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Page bar -->
+<div style="background:linear-gradient(135deg,#0B2545,#1A3A6B);padding:20px 0;border-bottom:3px solid #FF671F">
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+      <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-bottom:3px"><a href="/" style="color:inherit;text-decoration:none">Home</a> › My Profile</div>
+      <h1 id="page-h1" style="font-size:1.3rem;font-weight:800;color:#fff;margin:0">My Citizen Profile</h1>
+      <p id="page-sub" style="color:rgba(255,255,255,0.55);font-size:0.8rem;margin-top:3px">Loading…</p>
+    </div>
+    <a href="onboarding.html" class="btn btn--primary btn--sm">+ Upload More Documents</a>
+  </div>
+</div>
+
+<main id="main" class="container">
+  <!-- Not logged in -->
+  <div id="guest" class="hidden" style="text-align:center;padding:80px 20px">
+    <div style="font-size:3.5rem;margin-bottom:16px">👤</div>
+    <h2 style="margin-bottom:10px">You haven't signed in yet</h2>
+    <p style="color:#64748B;margin-bottom:24px">Upload your Aadhaar to create your profile and see every scheme you qualify for.</p>
+    <a href="onboarding.html" class="btn btn--primary btn--lg">Get Started Free →</a>
+  </div>
+
+  <div class="pro-grid" id="pro-grid" style="display:none">
+
+    <!-- ── LEFT ── -->
+    <aside>
+
+      <!-- Identity hero -->
+      <div class="pcard">
+        <div class="p-hero">
+          <div class="p-avatar" id="p-avatar">👤</div>
+          <div class="p-name" id="p-name">Loading…</div>
+          <div class="p-phone" id="p-phone"></div>
+          <div id="p-status"></div>
+          <div class="comp-bar"><div class="comp-bar__fill" id="comp-fill" style="width:0%"></div></div>
+          <div class="comp-pct" id="comp-pct">0% profile complete</div>
+        </div>
+
+        <div style="margin-top:18px">
+          <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#94A3B8;margin-bottom:10px">Extracted Profile</div>
+          <div class="pfield-list" id="pfield-list">
+            <div class="skeleton" style="height:32px;border-radius:6px"></div>
+          </div>
+        </div>
+
+        <a href="onboarding.html" class="btn btn--blue w-full btn--sm" style="margin-top:16px;text-align:center">✏️ Update / Re-upload</a>
+      </div>
+
+      <!-- Documents -->
+      <div class="pcard">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div style="font-weight:800;font-size:0.95rem;color:#0B2545">Uploaded Documents</div>
+          <span id="doc-badge" class="badge badge--blue" style="font-size:0.68rem"></span>
+        </div>
+        <div class="doc-list" id="doc-list">
+          <div class="skeleton" style="height:54px;border-radius:12px"></div>
+        </div>
+
+        <!-- In-Profile Document Uploader -->
+        <div style="margin-top:16px; padding-top:14px; border-top:1.5px solid #F1F5F9;" id="pro-uploader-section">
+          <div style="font-weight:800; font-size:0.85rem; color:#0B2545; margin-bottom:8px;">➕ Add Document to Profile</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <select id="pro-doc-type" class="form-input" style="font-size:0.8rem; padding:8px 10px;">
+              <option value="income_cert">📜 Income Certificate</option>
+              <option value="caste_cert">📄 Caste Certificate</option>
+              <option value="land_record">🏡 Land Record / Patta</option>
+              <option value="pan">💳 PAN Card</option>
+              <option value="other">📁 Other Document</option>
+            </select>
+            <input type="file" id="pro-doc-file" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="P.onProfileFileSelect(event)">
+            <button class="btn btn--ghost btn--sm w-full" id="pro-select-file-btn" onclick="document.getElementById('pro-doc-file').click()">
+              📁 Choose File (PDF/JPG)
+            </button>
+            <div id="pro-file-name" style="font-size:0.75rem; color:#1D4ED8; font-weight:700; display:none; text-align:center; word-break:break-all;"></div>
+            <button class="btn btn--primary btn--sm w-full hidden" id="pro-upload-btn" onclick="P.uploadProfileDoc()">
+              ⚡ Extract &amp; Save to Profile
+            </button>
+          </div>
+        </div>
+
+        <!-- Unlock prompts for missing docs -->
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px" id="unlock-prompts"></div>
+      </div>
+
+    </aside>
+
+    <!-- ── RIGHT ── -->
+    <section>
+
+      <!-- Insight bar -->
+      <div class="insight" id="insight-bar">
+        <div class="insight__icon">🎯</div>
+        <div class="insight__text">Loading your matched schemes…</div>
+      </div>
+
+      <!-- Section header + filters -->
+      <div class="section-hd">
+        <div>
+          <div class="section-title">Schemes Matched to Your Profile</div>
+          <div style="font-size:0.8rem;color:#64748B;margin-top:2px" id="match-count">—</div>
+        </div>
+        <a href="schemes.html" class="btn btn--ghost btn--sm">Browse All →</a>
+      </div>
+
+      <div class="filter-row">
+        <button class="fchip on" data-f="all" onclick="P.filter('all',this)">All</button>
+        <button class="fchip" data-f="central" onclick="P.filter('central',this)">🇮🇳 Central Govt.</button>
+        <button class="fchip" data-f="state" onclick="P.filter('state',this)">🏙️ State Schemes</button>
+        <button class="fchip" data-f="ai" onclick="P.filter('ai',this)">🔮 AI Matched</button>
+      </div>
+
+      <!-- Loading -->
+      <div class="match-grid" id="skel-grid">
+        <div class="skeleton" style="height:160px;border-radius:16px"></div>
+        <div class="skeleton" style="height:160px;border-radius:16px"></div>
+        <div class="skeleton" style="height:160px;border-radius:16px"></div>
+        <div class="skeleton" style="height:160px;border-radius:16px"></div>
+      </div>
+
+      <!-- Cards -->
+      <div class="match-grid" id="match-grid" style="display:none"></div>
+
+      <!-- Empty -->
+      <div class="empty-state hidden" id="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3 style="margin-bottom:8px">Upload documents to see matched schemes</h3>
+        <p style="color:#64748B;margin-bottom:20px">Your Aadhaar unlocks basic matches. Add income and caste certificates to see all the schemes you qualify for.</p>
+        <button onclick="document.getElementById('pro-doc-file').click()" class="btn btn--primary">Upload a Document →</button>
+      </div>
+
+    </section>
+  </div>
+</main>
+
+<footer class="gov-footer" style="margin-top:0">
+  <div class="container">
+    <div class="gov-footer__bottom" style="border-top:none;padding-top:0">
+      <div class="gov-footer__copy">© 2026 SetuAI — Citizen Scheme Discovery Engine</div>
+      <div class="gov-footer__source">Data: <a href="https://myscheme.gov.in" target="_blank" rel="noopener">myScheme.gov.in</a></div>
+    </div>
+  </div>
+</footer>
+
+<!-- ── DOCUMENT EXTRACTION REVIEW MODAL ── -->
+<div id="doc-review-modal" class="modal-overlay hidden" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(11,37,69,0.6);backdrop-filter:blur(4px);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:20px;max-width:540px;width:100%;max-height:85vh;overflow-y:auto;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,0.2);animation:fadeInDown 0.25s;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:1.15rem;font-weight:800;color:#0B2545;">🔍 Review Extracted Information</h3>
+      <button onclick="P.closeReviewModal()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:#64748B;">✕</button>
+    </div>
+    <p style="font-size:0.82rem;color:#64748B;margin-bottom:16px;">Here is the information extracted from your document. Review and edit any field before saving to your profile.</p>
+
+    <div id="pro-flags-box" style="display:none;background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:0.78rem;color:#92400E;"></div>
+
+    <div id="pro-review-fields" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;"></div>
+
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn--primary" style="flex:1;" onclick="P.confirmSaveProfile()">✓ Save &amp; Update Profile</button>
+      <button class="btn btn--ghost" onclick="P.closeReviewModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DOCUMENT VIEWER MODAL ── -->
+<div id="doc-view-modal" class="modal-overlay hidden" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(11,37,69,0.6);backdrop-filter:blur(4px);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:20px;max-width:540px;width:100%;max-height:85vh;overflow-y:auto;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,0.2);animation:fadeInDown 0.25s;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="view-doc-ico" style="font-size:1.5rem;">📄</span>
+        <h3 id="view-doc-title" style="margin:0;font-size:1.1rem;font-weight:800;color:#0B2545;">Document Details</h3>
+      </div>
+      <button onclick="P.closeViewModal()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:#64748B;">✕</button>
+    </div>
+    <div id="view-doc-meta" style="font-size:0.78rem;color:#64748B;margin-bottom:16px;"></div>
+
+    <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#94A3B8;margin-bottom:8px;">Extracted Information</div>
+    <div id="view-doc-fields" style="display:flex;flex-direction:column;gap:6px;margin-bottom:20px;"></div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a id="view-doc-file-btn" href="#" target="_blank" rel="noopener" class="btn btn--blue" style="flex:1;text-align:center;justify-content:center;">📄 Open Original Document →</a>
+      <button class="btn btn--ghost" onclick="P.closeViewModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+<script src="js/app.js"></script>
+<script>
+const FL={full_name:'Name',age:'Age',gender:'Gender',date_of_birth:'DOB',state:'State',annual_income:'Income (₹)',caste_category:'Caste Category',occupation:'Occupation',land_ownership:'Land Ownership',farmer_type:'Farmer Type'};
+const DI={aadhaar:'🪪',pan:'💳',income_cert:'📜',caste_cert:'📄',land_record:'🏡',other:'📁'};
+const DN={aadhaar:'Aadhaar Card',pan:'PAN Card',income_cert:'Income Certificate',caste_cert:'Caste Certificate',land_record:'Land Record',other:'Other'};
+const UNLOCK=[
+  {type:'income_cert',icon:'📜',title:'Income Certificate',sub:'Unlocks income-based + poverty schemes',count:'200+'},
+  {type:'caste_cert', icon:'📄',title:'Caste Certificate', sub:'Unlocks SC/ST/OBC reservation schemes',count:'150+'},
+  {type:'land_record',icon:'🏡',title:'Land Record',       sub:'Unlocks farmer & agriculture schemes',count:'80+'},
+];
+
+const P={
+  uid:null, all:[], rag:[], docs:[], curFilter:'all', selectedProFile:null, currentProfile:{},
+
+  async init(){
+    this.uid=localStorage.getItem('setuai_user_id');
+    if(!this.uid){document.getElementById('guest').classList.remove('hidden');return;}
+    document.getElementById('pro-grid').style.display='grid';
+    await Promise.all([this.loadUser(),this.loadMatches()]);
+  },
+
+  async loadUser(){
+    try{
+      const u=await app.api('/api/auth/users/'+this.uid);
+      document.getElementById('p-name').textContent=u.name;
+      document.getElementById('p-phone').textContent=u.phone;
+      document.getElementById('page-h1').textContent='Welcome back, '+u.name.split(' ')[0];
+      document.getElementById('page-sub').textContent=(u.doc_count||0)+' document(s) · '+(u.has_profile?'✅ Profile ready':'⚠️ Upload a document');
+      this.currentProfile=u.profile_json||{};
+
+      const pct=this._fillProfile(this.currentProfile);
+      document.getElementById('comp-fill').style.width=pct+'%';
+      document.getElementById('comp-pct').textContent=pct+'% profile complete';
+
+      const st=document.getElementById('p-status');
+      st.className='p-status '+(pct>=60?'complete':'pending');
+      st.innerHTML=(pct>=60?'✅ Profile Ready':'⚠️ Needs more documents');
+
+      await this._loadDocs();
+    }catch(e){showToast('Could not load profile','error');}
+  },
+
+  _fillProfile(profile){
+    const cont=document.getElementById('pfield-list');
+    cont.innerHTML='';
+    const order=['full_name','age','gender','date_of_birth','state','annual_income','caste_category','occupation','land_ownership','farmer_type'];
+    let filled=0;
+    order.forEach(k=>{
+      const v=profile[k];if(!v)return;filled++;
+      const row=document.createElement('div');row.className='pfield';
+      row.innerHTML='<span class="pfield__key">'+(FL[k]||k)+'</span><span class="pfield__val">'+(k==='annual_income'?'₹'+Number(v).toLocaleString('en-IN'):v)+'</span>';
+      cont.appendChild(row);
+    });
+    if(!filled)cont.innerHTML='<p style="font-size:0.78rem;color:#94A3B8;text-align:center;padding:10px">No fields yet — upload a document</p>';
+    return Math.min(100,Math.round((filled/order.length)*100));
+  },
+
+  async _loadDocs(){
+    try{
+      this.docs=await app.api('/api/auth/users/'+this.uid+'/documents');
+      const list=document.getElementById('doc-list');
+      const badge=document.getElementById('doc-badge');
+      list.innerHTML='';badge.textContent=this.docs.length+' file'+(this.docs.length!==1?'s':'');
+
+      if(!this.docs.length){list.innerHTML='<p style="font-size:0.78rem;color:#94A3B8;text-align:center;padding:8px">No documents uploaded yet</p>';}
+      else{
+        this.docs.forEach(d=>{
+          const ok=d.fields_found>0;
+          const item=document.createElement('div');item.className='doc-item '+(ok?'ok':'warn');
+          const dt=new Date(d.uploaded_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+          item.innerHTML='<span class="doc-item__ico">'+(DI[d.doc_type]||'📄')+'</span>'+
+            '<div class="doc-item__body"><div class="doc-item__name">'+(DN[d.doc_type]||d.doc_type)+'</div>'+
+            '<div class="doc-item__meta">'+dt+(ok?' · '+d.fields_found+' fields':" · Couldn't read")+'</div></div>'+
+            '<button onclick="P.openDocViewer('+d.id+')" class="btn btn--ghost btn--xs" style="font-size:0.7rem;padding:3px 8px;margin-left:4px;border:1px solid #CBD5E1;border-radius:6px;cursor:pointer;" title="View Extracted Details">👁️ View</button>'+
+            '<button onclick="P.deleteDoc('+d.id+')" class="btn btn--danger btn--xs" style="font-size:0.7rem;padding:3px 8px;margin-left:4px;background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;border-radius:6px;cursor:pointer;" title="Delete Document">🗑️ Delete</button>';
+          list.appendChild(item);
+        });
+      }
+      this._renderUnlockPrompts();
+    }catch(e){console.warn(e);}
+  },
+
+  openDocViewer(docId){
+    const d=this.docs.find(x=>x.id===docId);
+    if(!d)return;
+    document.getElementById('view-doc-ico').textContent=DI[d.doc_type]||'📄';
+    document.getElementById('view-doc-title').textContent=DN[d.doc_type]||d.doc_type;
+    const dt=new Date(d.uploaded_at).toLocaleString('en-IN');
+    document.getElementById('view-doc-meta').textContent='Uploaded on '+dt;
+
+    const fileBtn=document.getElementById('view-doc-file-btn');
+    fileBtn.href=app.API_BASE+'/api/documents/'+d.id+'/file?user_id='+this.uid;
+
+    const fieldsCont=document.getElementById('view-doc-fields');
+    fieldsCont.innerHTML='';
+    const extFields=d.extraction_result?.fields||{};
+    const nonNull=Object.entries(extFields).filter(([,v])=>v!==null&&v!==undefined);
+    if(!nonNull.length){
+      fieldsCont.innerHTML='<p style="font-size:0.8rem;color:#94A3B8;">No structured text fields extracted from this file.</p>';
+    } else {
+      nonNull.forEach(([k,v])=>{
+        const row=document.createElement('div');
+        row.style.cssText='display:flex;align-items:center;justify-content:space-between;background:#F8FAFC;padding:8px 12px;border-radius:8px;border:1px solid #E2E8F0;font-size:0.82rem;';
+        row.innerHTML='<span style="font-weight:800;color:#64748B;text-transform:uppercase;font-size:0.7rem;">'+(FL[k]||k)+'</span><span style="font-weight:700;color:#0B2545;">'+v+'</span>';
+        fieldsCont.appendChild(row);
+      });
+    }
+    document.getElementById('doc-view-modal').classList.remove('hidden');
+  },
+
+  closeViewModal(){
+    document.getElementById('doc-view-modal').classList.add('hidden');
+  },
+
+  async deleteDoc(docId){
+    if(!confirm('Are you sure you want to delete this document? Profile fields extracted from it will be updated.')) return;
+    try{
+      await app.api('/api/documents/'+docId+'?user_id='+this.uid,'DELETE');
+      showToast('Document deleted successfully','success');
+      await Promise.all([this.loadUser(),this.loadMatches()]);
+    }catch(e){showToast('Failed to delete document: '+(e.message||''),'error');}
+  },
+
+  onProfileFileSelect(e){
+    const file=e.target.files[0];
+    if(!file)return;
+    if(file.size>10*1024*1024){showToast('File too large — max 10MB','error');return;}
+    this.selectedProFile=file;
+    const nameEl=document.getElementById('pro-file-name');
+    nameEl.textContent='📄 '+file.name;
+    nameEl.style.display='block';
+    document.getElementById('pro-upload-btn').classList.remove('hidden');
+  },
+
+  async uploadProfileDoc(){
+    if(!this.selectedProFile){showToast('Select a file first','error');return;}
+    const docType=document.getElementById('pro-doc-type').value;
+    const btn=document.getElementById('pro-upload-btn');
+    btn.textContent='Processing AI Extraction…';btn.disabled=true;
+    const fd=new FormData();
+    fd.append('user_id',String(this.uid));
+    fd.append('doc_type',docType);
+    fd.append('file',this.selectedProFile);
+    try{
+      const r=await fetch(app.API_BASE+'/api/documents/upload',{method:'POST',body:fd});
+      if(!r.ok)throw new Error('Upload failed');
+      const res=await r.json();
+      btn.textContent='⚡ Extract & Save to Profile';btn.disabled=false;
+      this.openReviewModal(res.extraction_result);
+    }catch(e){
+      btn.textContent='⚡ Extract & Save to Profile';btn.disabled=false;
+      showToast('Upload failed: '+e.message,'error');
+    }
+  },
+
+  openReviewModal(extraction){
+    const fields=extraction?.fields||{};
+    const flags=extraction?.flags||[];
+    const flagsBox=document.getElementById('pro-flags-box');
+    if(flags.length){
+      flagsBox.style.display='block';
+      flagsBox.innerHTML='<strong>AI Extraction Note:</strong><ul style="margin:4px 0 0 16px;padding:0;">'+flags.map(f=>'<li>'+f+'</li>').join('')+'</ul>';
+    } else {
+      flagsBox.style.display='none';
+    }
+
+    const cont=document.getElementById('pro-review-fields');
+    cont.innerHTML='';
+    const allKeys=['full_name','date_of_birth','age','gender','state','annual_income','caste_category','occupation','land_ownership','farmer_type'];
+    
+    allKeys.forEach(k=>{
+      const extractedVal = fields[k] !== undefined && fields[k] !== null ? fields[k] : (this.currentProfile[k] || '');
+      const row=document.createElement('div');
+      row.style.cssText='display:flex;align-items:center;gap:10px;background:#F8FAFC;border:1px solid #E2E8F0;padding:8px 12px;border-radius:10px;';
+      row.innerHTML='<span style="font-size:0.7rem;font-weight:800;color:#64748B;width:120px;text-transform:uppercase;">'+(FL[k]||k)+'</span>'+
+        '<input class="pro-review-inp form-input" style="flex:1;padding:6px 10px;font-size:0.85rem;font-weight:700;color:#0B2545;" data-field="'+k+'" value="'+String(extractedVal).replace(/"/g,'&quot;')+'" placeholder="Enter '+(FL[k]||k)+'">';
+      cont.appendChild(row);
+    });
+
+    document.getElementById('doc-review-modal').classList.remove('hidden');
+  },
+
+  closeReviewModal(){
+    document.getElementById('doc-review-modal').classList.add('hidden');
+  },
+
+  async confirmSaveProfile(){
+    const inputs=document.querySelectorAll('.pro-review-inp');
+    const updatedProfile={...this.currentProfile};
+    inputs.forEach(inp=>{
+      const f=inp.dataset.field;
+      const v=inp.value.trim();
+      if(v) updatedProfile[f]=v;
+    });
+
+    try{
+      await app.api('/api/auth/users/'+this.uid+'/profile','PUT',{profile_json:updatedProfile});
+      showToast('✅ Document extracted & profile saved!','success');
+      this.closeReviewModal();
+      this.selectedProFile=null;
+      document.getElementById('pro-doc-file').value='';
+      document.getElementById('pro-file-name').style.display='none';
+      document.getElementById('pro-upload-btn').classList.add('hidden');
+      await Promise.all([this.loadUser(),this.loadMatches()]);
+    }catch(e){
+      showToast('Save failed: '+(e.message||''),'error');
+    }
+  },
+
+  selectDocToUpload(type){
+    const sel=document.getElementById('pro-doc-type');
+    if(sel)sel.value=type;
+    document.getElementById('pro-doc-file').click();
+  },
+
+  _renderUnlockPrompts(){
+    const uploaded=new Set(this.docs.map(d=>d.doc_type));
+    const cont=document.getElementById('unlock-prompts');
+    cont.innerHTML='';
+    const missing=UNLOCK.filter(u=>!uploaded.has(u.type));
+    if(!missing.length){
+      cont.innerHTML='<p style="font-size:0.78rem;color:#15803D;font-weight:700;text-align:center;padding:8px">✅ All recommended documents uploaded!</p>';
+      return;
+    }
+    const label=document.createElement('div');
+    label.style.cssText='font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#94A3B8;margin-bottom:6px';
+    label.textContent='Upload more to unlock';
+    cont.appendChild(label);
+    missing.forEach(u=>{
+      const a=document.createElement('div');a.className='unlock-card';a.style.cursor='pointer';
+      a.onclick=()=>P.selectDocToUpload(u.type);
+      a.innerHTML='<span class="unlock-card__ico">'+u.icon+'</span>'+
+        '<div class="unlock-card__body"><div class="unlock-card__title">'+u.title+'</div><div class="unlock-card__sub">'+u.sub+'</div></div>'+
+        '<span class="unlock-card__count">+'+u.count+'</span>';
+      cont.appendChild(a);
+    });
+  },
+
+  async loadMatches(){
+    try{
+      const d=await app.api('/api/auth/users/'+this.uid+'/matched-schemes?limit=40');
+      this.all=d.matched||[];this.rag=d.rag_matches||[];
+      document.getElementById('skel-grid').style.display='none';
+      document.getElementById('match-grid').style.display='grid';
+      const total=this.all.length+this.rag.length;
+      document.getElementById('match-count').textContent=total+' schemes matched using '+(d.profile_fields_used||[]).length+' profile fields';
+      // Insight bar
+      const ib=document.getElementById('insight-bar');
+      if(total>0){
+        const central=this.all.filter(s=>(s.state||'').toLowerCase()==='central').length;
+        const state=this.all.length-central;
+        ib.querySelector('.insight__text').innerHTML='<strong>'+total+' schemes match your profile</strong> — '+central+' Central Government and '+state+' State schemes. Add more documents to find even more.';
+      } else {
+        ib.querySelector('.insight__text').innerHTML='<strong>Upload a document</strong> to get personalised scheme matches based on your age, state, income and caste.';
+      }
+      if(!total){document.getElementById('empty-state').classList.remove('hidden');return;}
+      this._render('all');
+    }catch(e){
+      document.getElementById('skel-grid').style.display='none';
+      document.getElementById('empty-state').classList.remove('hidden');
+    }
+  },
+
+  filter(f,btn){
+    this.curFilter=f;
+    document.querySelectorAll('.fchip').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    this._render(f);
+  },
+
+  _render(f){
+    const grid=document.getElementById('match-grid');grid.innerHTML='';
+    let schemes=[];
+    if(f==='ai')schemes=this.rag;
+    else if(f==='central')schemes=this.all.filter(s=>(s.state||'').toLowerCase()==='central');
+    else if(f==='state')schemes=this.all.filter(s=>(s.state||'').toLowerCase()!=='central');
+    else schemes=[...this.all,...this.rag];
+
+    if(!schemes.length){
+      grid.innerHTML='<p style="grid-column:1/-1;text-align:center;color:#94A3B8;padding:40px">No schemes in this filter — try "All"</p>';
+      return;
+    }
+    schemes.forEach(s=>{
+      const isCentral=(s.state||'').toLowerCase()==='central';
+      const isAI=s.match_type==='semantic';
+      const inc=s.income_max?'₹'+(s.income_max/100000).toFixed(1)+'L limit':'';
+      const card=document.createElement('article');card.className='mc';
+      card.innerHTML='<div class="mc__top"><span class="mc__cat">'+(s.category||'General')+(isAI?' 🔮':'')+'</span>'+
+        '<span style="font-size:1rem">'+(isCentral?'🇮🇳':'🏙️')+'</span></div>'+
+        '<div class="mc__title">'+s.name+'</div>'+
+        '<div class="mc__desc">'+(s.rag_snippet||s.description||'').substring(0,140)+'</div>'+
+        '<div class="mc__footer"><span class="mc__meta"><span class="mc__state-dot '+(isCentral?'central':'state')+'"></span>'+(s.state||'Central')+(inc?' · '+inc:'')+'</span>'+
+        '<a href="scheme-detail.html?id='+s.scheme_id+'" class="btn btn--blue btn--xs" onclick="event.stopPropagation()">Verify →</a></div>';
+      card.addEventListener('click',()=>location.href='scheme-detail.html?id='+s.scheme_id);
+      grid.appendChild(card);
+    });
+  },
+
+  logout(){localStorage.removeItem('setuai_user_id');showToast('Signed out','info');setTimeout(()=>location.href='/',700);}
+};
+document.addEventListener('DOMContentLoaded',()=>P.init());
+</script>
+</body>
+</html>

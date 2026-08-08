@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check Eligibility — SetuAI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .ob-wrap{max-width:600px;margin:0 auto;padding:32px 16px 80px}
+    .ob-steps{display:flex;align-items:center;margin-bottom:36px}
+    .ob-step{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+    .ob-step__dot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:800;border:2.5px solid #CBD5E1;background:#fff;color:#94A3B8;transition:all 0.35s}
+    .ob-step__dot.active{border-color:#1D4ED8;background:#1D4ED8;color:#fff;box-shadow:0 0 0 5px rgba(29,78,216,0.15)}
+    .ob-step__dot.done{border-color:#15803D;background:#15803D;color:#fff}
+    .ob-step__label{font-size:0.68rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.05em;text-align:center}
+    .ob-step__label.active{color:#1D4ED8}
+    .ob-step__label.done{color:#15803D}
+    .ob-connector{flex:1;height:3px;background:#E2E8F0;border-radius:2px;transition:background 0.4s;margin-bottom:20px}
+    .ob-connector.done{background:#15803D}
+    .ob-card{background:#fff;border:1.5px solid #E2E8F0;border-radius:20px;padding:32px;box-shadow:0 4px 20px rgba(11,37,69,0.07);animation:fadeInDown 0.3s ease}
+    .ob-card__icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:16px}
+    .ob-card__title{font-size:1.25rem;font-weight:800;color:#0B2545;margin-bottom:4px}
+    .ob-card__sub{font-size:0.85rem;color:#64748B;margin-bottom:24px}
+    .form-row{display:flex;flex-direction:column;gap:5px;margin-bottom:16px}
+    .form-label{font-size:0.78rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.04em}
+    .doc-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+    .doc-type-btn{padding:12px;border:2px solid #E2E8F0;border-radius:12px;background:#F8FAFC;cursor:pointer;text-align:center;transition:all 0.2s;font-family:inherit}
+    .doc-type-btn:hover{border-color:#1D4ED8;background:#EFF6FF}
+    .doc-type-btn.selected{border-color:#1D4ED8;background:#EFF6FF}
+    .doc-type-btn__icon{font-size:1.6rem;display:block;margin-bottom:5px}
+    .doc-type-btn__label{font-size:0.78rem;font-weight:700;color:#334155}
+    .drop-zone{border:2px dashed #CBD5E1;border-radius:14px;padding:36px 20px;text-align:center;cursor:pointer;background:#F8FAFC;transition:all 0.2s;margin-bottom:14px}
+    .drop-zone:hover,.drop-zone.dragover{border-color:#1D4ED8;background:#EFF6FF}
+    .processing-box{text-align:center;padding:32px 0}
+    .field-row-review{display:flex;align-items:center;gap:10px;background:#F8FAFC;border:1px solid #E2E8F0;padding:10px 14px;border-radius:10px}
+    .field-label{font-size:0.68rem;font-weight:800;color:#64748B;width:120px;flex-shrink:0;text-transform:uppercase;letter-spacing:0.05em}
+    .field-input{flex:1;background:none;border:none;font-weight:700;color:#0B2545;font-family:inherit;font-size:0.875rem;outline:none}
+  </style>
+</head>
+<body>
+<header class="gov-topbar">
+  <div class="gov-topbar__inner">
+    <div class="gov-topbar__left"><span class="gov-topbar__flag"></span><span>भारत सरकार | Government of India</span></div>
+    <div class="gov-topbar__right"><button class="nav__lang-toggle" id="lang-toggle">ಕ / EN</button></div>
+  </div>
+</header>
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="/" class="nav__logo">
+      <div class="nav__logo-badge">🇮🇳</div>
+      <div><span class="nav__logo-title">SetuAI</span><span class="nav__logo-subtitle">Citizen Scheme Discovery</span></div>
+    </a>
+    <ul class="nav__links"><li><a href="/" class="nav__link">Home</a></li><li><a href="schemes.html" class="nav__link">Browse</a></li></ul>
+  </div>
+</nav>
+
+<div style="background:linear-gradient(135deg,#0B2545,#1A3A6B);padding:28px 0;border-bottom:3px solid #FF671F;text-align:center">
+  <h1 style="color:#fff;font-size:1.4rem;font-weight:800;margin-bottom:6px">Check Your Scheme Eligibility</h1>
+  <p style="color:rgba(255,255,255,0.65);font-size:0.85rem">3 simple steps · Upload Aadhaar · Get matched instantly</p>
+</div>
+
+<main class="ob-wrap" id="main-content">
+
+  <!-- Progress -->
+  <div class="ob-steps" id="ob-steps">
+    <div class="ob-step">
+      <div class="ob-step__dot active" id="dot-1">1</div>
+      <span class="ob-step__label active" id="lbl-1">Your Details</span>
+    </div>
+    <div class="ob-connector" id="con-1"></div>
+    <div class="ob-step">
+      <div class="ob-step__dot" id="dot-2">2</div>
+      <span class="ob-step__label" id="lbl-2">Upload Document</span>
+    </div>
+    <div class="ob-connector" id="con-2"></div>
+    <div class="ob-step">
+      <div class="ob-step__dot" id="dot-3">3</div>
+      <span class="ob-step__label" id="lbl-3">Review &amp; Save</span>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="ob-card" id="step-1">
+    <div class="ob-card__icon" style="background:#EFF6FF">👤</div>
+    <div class="ob-card__title">Who are you?</div>
+    <div class="ob-card__sub">Enter your name and phone — no OTP needed. Just start.</div>
+    <div class="form-row">
+      <label class="form-label" for="inp-name">Full Name *</label>
+      <input class="form-input" id="inp-name" type="text" placeholder="e.g. Sanjay Kumar" autocomplete="name">
+    </div>
+    <div class="form-row">
+      <label class="form-label" for="inp-phone">Mobile Number *</label>
+      <input class="form-input" id="inp-phone" type="tel" placeholder="+91 XXXXX XXXXX" autocomplete="tel">
+    </div>
+    <div class="form-row">
+      <label class="form-label" for="inp-lang">Language</label>
+      <select class="form-input" id="inp-lang">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+      </select>
+    </div>
+    <button class="btn btn--primary w-full" style="margin-top:8px" id="btn-step1" onclick="ob.step1()">
+      Continue → Upload Document
+    </button>
+    <p style="font-size:0.75rem;color:#94A3B8;text-align:center;margin-top:12px">We never share your data. All documents are processed locally.</p>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="ob-card hidden" id="step-2">
+    <div class="ob-card__icon" style="background:#F3E8FF">🪪</div>
+    <div class="ob-card__title">Upload Your Aadhaar Card</div>
+    <div class="ob-card__sub">Upload your Aadhaar to create your initial profile. You can add more documents (Income, Caste, Land) later in your Profile section.</div>
+
+    <!-- Aadhaar Card Banner -->
+    <div style="background:#EFF6FF; border:1.5px solid #BFDBFE; border-radius:14px; padding:16px; margin-bottom:18px; display:flex; align-items:center; gap:14px">
+      <div style="font-size:2.2rem">🪪</div>
+      <div>
+        <div style="font-weight:800; color:#1E40AF; font-size:0.95rem">Aadhaar Card Upload</div>
+        <div style="font-size:0.78rem; color:#3B82F6; margin-top:2px">Upload your official Aadhaar (digital PDF or photo). Basic identity fields will be extracted automatically.</div>
+      </div>
+    </div>
+
+    <!-- Drop zone -->
+    <div class="drop-zone" id="drop-zone"
+         onclick="document.getElementById('file-inp').click()"
+         ondragover="event.preventDefault();this.classList.add('dragover')"
+         ondragleave="this.classList.remove('dragover')"
+         ondrop="ob.onDrop(event)">
+      <div style="font-size:2.8rem;margin-bottom:10px">📁</div>
+      <p style="font-weight:700;color:#0B2545;margin-bottom:4px">Click or drag your document here</p>
+      <p style="font-size:0.78rem;color:#64748B">PDF, JPG or PNG · Max 10 MB · Best: digital Aadhaar PDF from uidai.gov.in</p>
+    </div>
+    <input type="file" id="file-inp" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="ob.onFileSelect(event)">
+
+    <!-- Preview -->
+    <div id="file-preview" style="display:none;margin-bottom:14px;position:relative">
+      <img id="prev-img" src="" alt="" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px;border:1px solid #E2E8F0;background:#F8FAFC">
+      <span id="prev-name" style="display:block;font-size:0.8rem;font-weight:700;color:#334155;margin-top:6px;text-align:center"></span>
+      <button onclick="ob.removeFile()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.5);color:#fff;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:0.8rem">✕</button>
+    </div>
+
+    <button class="btn btn--primary w-full" id="btn-upload" onclick="ob.step2Upload()" disabled>
+      ⚡ Extract My Profile with AI
+    </button>
+    <button class="btn btn--ghost w-full" style="margin-top:8px" onclick="ob.skipToManual()">
+      ✏️ Enter Details Manually Instead
+    </button>
+
+    <!-- Processing -->
+    <div class="processing-box hidden" id="proc-box">
+      <div class="spinner spinner--lg" style="margin:0 auto 16px"></div>
+      <p style="font-weight:800;color:#0B2545;font-size:1rem">AI is reading your document…</p>
+      <p style="font-size:0.8rem;color:#64748B;margin-top:6px">Extracting name, date of birth, state, income and more</p>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="ob-card hidden" id="step-3">
+    <div class="ob-card__icon" style="background:#DCFCE7">✅</div>
+    <div class="ob-card__title">Review &amp; Confirm</div>
+    <div class="ob-card__sub">Check the extracted fields. You can edit anything that looks wrong.</div>
+
+    <div id="flags-box" style="display:none;background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:12px 14px;margin-bottom:14px">
+      <div style="font-size:0.78rem;font-weight:800;color:#B45309;margin-bottom:4px">⚠️ Notes from AI Extraction</div>
+      <ul id="flags-list" style="font-size:0.78rem;color:#92400E;padding-left:18px;margin:0;line-height:1.8"></ul>
+    </div>
+
+    <div id="fields-container" style="display:flex;flex-direction:column;gap:8px;margin-bottom:22px"></div>
+
+    <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:14px 16px;margin-bottom:18px">
+      <div style="font-size:0.8rem;font-weight:800;color:#1E40AF;margin-bottom:4px">💡 Upload more to unlock more schemes</div>
+      <div style="font-size:0.78rem;color:#3B82F6;line-height:1.55">
+        Aadhaar gives basic info. Add your <strong>Income Certificate</strong> for income-based schemes,
+        <strong>Caste Certificate</strong> for SC/ST/OBC schemes, and <strong>Land Record</strong> for farmer schemes.
+        You can do this on your profile page after saving.
+      </div>
+    </div>
+
+    <button class="btn btn--primary w-full" id="btn-confirm" onclick="ob.step3Save()">
+      ✓ Save &amp; See My Eligible Schemes
+    </button>
+  </div>
+
+</main>
+
+<footer class="gov-footer" style="margin-top:0">
+  <div class="container">
+    <div class="gov-footer__bottom" style="border-top:none;padding-top:0">
+      <div class="gov-footer__copy">© 2026 SetuAI — Citizen Scheme Discovery</div>
+      <div class="gov-footer__source">Data: <a href="https://myscheme.gov.in" target="_blank" rel="noopener">myScheme.gov.in</a></div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+<script src="js/app.js"></script>
+<script src="js/voice.js"></script>
+<script>
+const LABELS={full_name:'Full Name',date_of_birth:'Date of Birth',age:'Age',gender:'Gender',address:'Address',state:'State',id_number:'ID No.',annual_income:'Income (₹)',occupation:'Occupation',caste_category:'Caste',land_ownership:'Land',disability_status:'Disability',farmer_type:'Farmer Type'};
+const ob={
+  userId:null, selectedDocType:'aadhaar', selectedFile:null,
+
+  step1(){
+    const name=document.getElementById('inp-name').value.trim();
+    const phone=document.getElementById('inp-phone').value.trim();
+    const lang=document.getElementById('inp-lang').value;
+    if(!name){showToast('Please enter your name','error');return;}
+    if(!phone){showToast('Please enter your phone number','error');return;}
+    app.setLanguage(lang);
+    const btn=document.getElementById('btn-step1');
+    btn.textContent='Creating account…';btn.disabled=true;
+    app.api('/api/auth/register','POST',{name,phone,language:lang})
+      .then(res=>{
+        this.userId=res.user_id;
+        app.state.userId=res.user_id;
+        localStorage.setItem('setuai_user_id',String(res.user_id));
+        showToast('Account created! Now upload your Aadhaar.','success');
+        this.goStep(2);
+        btn.textContent='Continue → Upload Document';btn.disabled=false;
+      })
+      .catch(e=>{showToast(e.message||'Failed — is the backend running?','error');btn.textContent='Continue → Upload Document';btn.disabled=false;});
+  },
+
+  selectDocType(btn){
+    document.querySelectorAll('.doc-type-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    this.selectedDocType=btn.dataset.type;
+  },
+
+  onDrop(e){
+    e.preventDefault();e.currentTarget.classList.remove('dragover');
+    if(e.dataTransfer.files[0])this._setFile(e.dataTransfer.files[0]);
+  },
+  onFileSelect(e){if(e.target.files[0])this._setFile(e.target.files[0]);},
+  _setFile(file){
+    if(file.size>10*1024*1024){showToast('File too large — max 10MB','error');return;}
+    this.selectedFile=file;
+    const prev=document.getElementById('file-preview');
+    if(file.type.startsWith('image/')){
+      document.getElementById('prev-img').src=URL.createObjectURL(file);
+      document.getElementById('prev-img').style.display='block';
+    } else {
+      document.getElementById('prev-img').style.display='none';
+    }
+    document.getElementById('prev-name').textContent=file.name;
+    prev.style.display='block';
+    document.getElementById('drop-zone').style.display='none';
+    document.getElementById('btn-upload').disabled=false;
+  },
+  removeFile(){
+    this.selectedFile=null;
+    document.getElementById('file-inp').value='';
+    document.getElementById('file-preview').style.display='none';
+    document.getElementById('drop-zone').style.display='block';
+    document.getElementById('btn-upload').disabled=true;
+  },
+
+  step2Upload(){
+    if(!this.selectedFile){showToast('Select a file first','error');return;}
+    if(!this.userId){showToast('Session lost — restart','error');return;}
+    const fd=new FormData();
+    fd.append('user_id',String(this.userId));
+    fd.append('doc_type',this.selectedDocType);
+    fd.append('file',this.selectedFile);
+    document.getElementById('btn-upload').classList.add('hidden');
+    document.getElementById('proc-box').classList.remove('hidden');
+    fetch(app.API_BASE+'/api/documents/upload',{method:'POST',body:fd})
+      .then(r=>{if(!r.ok)throw new Error('Upload failed');return r.json();})
+      .then(res=>{
+        document.getElementById('proc-box').classList.add('hidden');
+        document.getElementById('btn-upload').classList.remove('hidden');
+        this._populateReview(res.extraction_result);
+        this.goStep(3);
+        const n=Object.values(res.extraction_result?.fields||{}).filter(v=>v!==null).length;
+        if(n>0)showToast('Extracted '+n+' fields from your document ✓','success');
+        else {showToast('Could not read document — please fill fields manually','info',5000);}
+      })
+      .catch(e=>{
+        document.getElementById('proc-box').classList.add('hidden');
+        document.getElementById('btn-upload').classList.remove('hidden');
+        showToast('Upload failed: '+e.message,'error');
+      });
+  },
+
+  skipToManual(){
+    this._populateManual();
+    document.getElementById('flags-box').style.display='block';
+    document.getElementById('flags-list').innerHTML='<li>Manual entry — no document uploaded</li>';
+    this.goStep(3);
+  },
+
+  _populateReview(extraction){
+    const cont=document.getElementById('fields-container');
+    cont.innerHTML='';
+    const fields=extraction.fields||{};
+    const scores=extraction.confidence_scores||{};
+    const flags=extraction.flags||[];
+    if(flags.length){
+      document.getElementById('flags-box').style.display='block';
+      document.getElementById('flags-list').innerHTML=flags.map(f=>'<li>'+f+'</li>').join('');
+    }
+    const nonNull=Object.entries(fields).filter(([,v])=>v!==null&&v!==undefined);
+    if(!nonNull.length){this._populateManual();return;}
+    nonNull.forEach(([key,val])=>{
+      const score=scores[key]??0;
+      const chip=score>=0.8?'confidence-chip--high':score>=0.5?'confidence-chip--medium':'confidence-chip--low';
+      const row=document.createElement('div');row.className='field-row-review';
+      row.innerHTML='<span class="field-label">'+(LABELS[key]||key)+'</span>'+
+        '<input class="field-input field-review-item__input" value="'+String(val).replace(/"/g,'&quot;')+'" data-field="'+key+'" aria-label="'+(LABELS[key]||key)+'">'+
+        '<span class="confidence-chip '+chip+'">'+(score>0?(score*100).toFixed(0)+'%':'—')+'</span>';
+      cont.appendChild(row);
+    });
+  },
+
+  _populateManual(){
+    const cont=document.getElementById('fields-container');
+    cont.innerHTML='';
+    [{key:'full_name',ph:'e.g. Sanjay Kumar'},{key:'date_of_birth',ph:'YYYY-MM-DD'},{key:'age',ph:'e.g. 25'},{key:'gender',ph:'male / female'},{key:'state',ph:'e.g. Karnataka'},{key:'annual_income',ph:'e.g. 180000'},{key:'caste_category',ph:'SC / ST / OBC / EWS / General'},{key:'occupation',ph:'e.g. Farmer'},{key:'land_ownership',ph:'yes / no'}].forEach(({key,ph})=>{
+      const row=document.createElement('div');row.className='field-row-review';
+      row.innerHTML='<span class="field-label">'+(LABELS[key]||key)+'</span>'+
+        '<input class="field-input field-review-item__input" data-field="'+key+'" placeholder="'+ph+'" aria-label="'+(LABELS[key]||key)+'">'+
+        '<span class="confidence-chip confidence-chip--low" style="font-size:0.62rem">Manual</span>';
+      cont.appendChild(row);
+    });
+  },
+
+  step3Save(){
+    const inputs=document.querySelectorAll('.field-review-item__input');
+    const profile={};
+    inputs.forEach(i=>{if(i.value&&i.value.trim())profile[i.dataset.field]=i.value.trim();});
+    if(!profile.full_name&&!profile.age){showToast('Fill in at least your name or age','error');return;}
+    const btn=document.getElementById('btn-confirm');
+    btn.textContent='Saving…';btn.disabled=true;
+    app.api('/api/auth/users/'+this.userId+'/profile','PUT',{profile_json:profile})
+      .then(()=>{showToast('✅ Profile saved! Loading your matched schemes…','success');setTimeout(()=>location.href='profile.html',1200);})
+      .catch(()=>{showToast('Save failed','error');btn.textContent='✓ Save & See My Eligible Schemes';btn.disabled=false;});
+  },
+
+  goStep(n){
+    [1,2,3].forEach(i=>{
+      document.getElementById('step-'+i).classList.toggle('hidden',i!==n);
+      const dot=document.getElementById('dot-'+i);
+      dot.classList.remove('active','done');
+      if(i<n)dot.classList.add('done');
+      else if(i===n)dot.classList.add('active');
+      const lbl=document.getElementById('lbl-'+i);
+      lbl.classList.remove('active','done');
+      if(i<n)lbl.classList.add('done');
+      else if(i===n)lbl.classList.add('active');
+      if(i<3){const con=document.getElementById('con-'+i);if(con)con.classList.toggle('done',i<n);}
+    });
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+};
+
+// Check if already logged in — skip to step 2
+document.addEventListener('DOMContentLoaded',()=>{
+  const uid=localStorage.getItem('setuai_user_id');
+  if(uid){
+    ob.userId=uid;
+    ob.goStep(2);
+    showToast('Welcome back! Upload a document to continue.','info',3000);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# SetuAI v2 — .gitignore
+
+# Environment
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Data (large files — keep raw dataset but ignore chroma store)
+backend/data/chroma_store/
+backend/data/uploads/
+backend/data/*.db
+
+# Keep the raw dataset (for judge demo)
+!backend/data/raw/
+
+# Node (if any tooling added later)
+node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db

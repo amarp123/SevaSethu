@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Check your eligibility for this government scheme using SetuAI's 3-agent AI verification pipeline.">
+  <title>Scheme Detail — SetuAI</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Gov Top Bar -->
+<header class="gov-topbar" role="banner">
+  <div class="gov-topbar__inner">
+    <div class="gov-topbar__left">
+      <span class="gov-topbar__flag" aria-hidden="true"></span>
+      <span>भारत सरकार &nbsp;|&nbsp; Government of India</span>
+    </div>
+    <div class="gov-topbar__right">
+      <button class="nav__lang-toggle" id="lang-toggle" aria-label="Switch language">ಕ / EN</button>
+    </div>
+  </div>
+</header>
+
+<!-- Nav -->
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav__inner">
+    <a href="/" class="nav__logo" aria-label="SetuAI Home">
+      <div class="nav__logo-badge" aria-hidden="true">🇮🇳</div>
+      <div>
+        <span class="nav__logo-title">SetuAI</span>
+        <span class="nav__logo-subtitle">Citizen Scheme Discovery</span>
+      </div>
+    </a>
+    <ul class="nav__links" role="list">
+      <li><a href="schemes.html" class="nav__link">Browse Schemes</a></li>
+      <li><a href="onboarding.html" class="nav__link">Check Eligibility</a></li>
+      <li><a href="profile.html" class="nav__link" id="nav-profile-link" style="display:none;">My Profile</a></li>
+    </ul>
+    <div class="nav__actions">
+      <a href="schemes.html" class="btn btn--ghost btn--sm">← Back to Schemes</a>
+      <a href="profile.html" class="btn btn--blue btn--sm" id="nav-cta-profile" style="display:none;">👤 My Profile</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Scheme Banner -->
+<div class="scheme-header-banner" id="scheme-banner">
+  <div class="container">
+    <div class="scheme-header-banner__breadcrumb">
+      <a href="/">Home</a> › <a href="schemes.html">Schemes</a> › <span id="banner-category">Loading…</span>
+    </div>
+    <div class="scheme-header-banner__category" id="scheme-category">Government Scheme</div>
+    <h1 class="scheme-header-banner__title" id="scheme-name">Loading Scheme Details…</h1>
+    <div class="scheme-header-banner__dept" id="scheme-dept">Department of Government Services</div>
+  </div>
+</div>
+
+<!-- Main Split Screen -->
+<main id="main-content" class="container">
+  <div class="split-screen">
+
+    <!-- ── LEFT PANEL: Official Scheme Info ── -->
+    <section class="scheme-panel" aria-label="Scheme details">
+
+      <!-- Skeleton -->
+      <div id="scheme-skeleton">
+        <div class="skeleton" style="height:18px; width:45%; margin-bottom:12px;"></div>
+        <div class="skeleton" style="height:14px; width:100%; margin-bottom:8px;"></div>
+        <div class="skeleton" style="height:14px; width:85%; margin-bottom:8px;"></div>
+        <div class="skeleton" style="height:14px; width:70%; margin-bottom:24px;"></div>
+        <div class="skeleton" style="height:120px; width:100%;"></div>
+      </div>
+
+      <!-- Content (hidden until loaded) -->
+      <div id="scheme-content" class="hidden">
+
+        <!-- Quick Info Grid -->
+        <div class="quick-info-grid">
+          <div class="quick-info-card">
+            <div class="quick-info-card__label">Level</div>
+            <div class="quick-info-card__val" id="scheme-state">Central</div>
+          </div>
+          <div class="quick-info-card">
+            <div class="quick-info-card__label">Income Limit</div>
+            <div class="quick-info-card__val" id="scheme-income">No Limit</div>
+          </div>
+          <div class="quick-info-card">
+            <div class="quick-info-card__label">Age Criteria</div>
+            <div class="quick-info-card__val" id="scheme-age">All Ages</div>
+          </div>
+          <div class="quick-info-card">
+            <div class="quick-info-card__label">Source</div>
+            <div class="quick-info-card__val" style="color:var(--gov-green-bright); font-size:0.8rem;">✅ myScheme</div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <p id="scheme-desc" style="font-size:0.9rem; margin-bottom:20px; color:var(--text-secondary); line-height:1.65;"></p>
+
+        <!-- Tabs -->
+        <div class="section-tab-group" role="tablist" aria-label="Scheme information sections">
+          <button class="section-tab active" role="tab" aria-selected="true" data-section="eligibility" id="tab-eligibility">Eligibility</button>
+          <button class="section-tab" role="tab" aria-selected="false" data-section="benefits" id="tab-benefits">Benefits</button>
+          <button class="section-tab" role="tab" aria-selected="false" data-section="application" id="tab-application">How to Apply</button>
+        </div>
+
+        <div class="section-content" id="section-text" role="tabpanel" aria-labelledby="tab-eligibility">Loading…</div>
+
+        <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+          <a href="#" class="btn btn--primary btn--sm" id="official-link" target="_blank" rel="noopener" style="display:none;">
+            🚀 Apply on Official Portal →
+          </a>
+          <a href="schemes.html" class="btn btn--ghost btn--sm">← All Schemes</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RIGHT PANEL: SetuAI 3-Agent Verification ── -->
+    <section class="verify-panel" aria-label="AI eligibility verification">
+      <div style="margin-bottom:20px;">
+        <h2 style="font-size:1.2rem; margin-bottom:4px;">SetuAI Verification</h2>
+        <p style="font-size:0.82rem; color:var(--text-muted);">
+          3 AI agents analyze your profile against this scheme. All agents complete before animation starts for smooth pacing.
+        </p>
+      </div>
+
+      <!-- Initial CTA -->
+      <div id="verify-cta" style="text-align:center; padding:32px 20px; background:#F8FAFC; border:1.5px dashed #CBD5E1; border-radius:16px;">
+        <div style="font-size:3rem; margin-bottom:12px;" aria-hidden="true">🤖</div>
+        <h3 style="margin-bottom:8px; font-size:1rem;" data-i18n="verify.cta.title">Check Your Qualification</h3>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:20px; max-width:360px; margin-left:auto; margin-right:auto;" data-i18n="verify.cta.desc">
+          Agent 1 reads your documents · Agent 2 calls the <code>check_rule</code> tool · Agent 3 writes your verdict with citations.
+        </p>
+        <div id="verify-user-check">
+          <button class="btn btn--primary btn--lg w-full" id="start-verify-btn" onclick="startVerification()">
+            ⚡ Verify My Eligibility
+          </button>
+        </div>
+      </div>
+
+      <!-- Pipeline (hidden until verification starts) -->
+      <div id="pipeline-wrapper" class="hidden" aria-live="polite">
+        <!-- Progress dots -->
+        <div style="display:flex; align-items:center; gap:6px; margin-bottom:16px; padding:0 4px;">
+          <div class="pipeline-progress__step" id="prog-extraction" style="font-size:0.72rem; font-weight:700; color:#94A3B8; display:flex; align-items:center; gap:4px;">
+            <span style="width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;"></span>Extraction
+          </div>
+          <div style="flex:1;height:2px;background:#E2E8F0;border-radius:2px;" id="prog-line-1"></div>
+          <div class="pipeline-progress__step" id="prog-validation" style="font-size:0.72rem; font-weight:700; color:#94A3B8; display:flex; align-items:center; gap:4px;">
+            <span style="width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;"></span>Validation
+          </div>
+          <div style="flex:1;height:2px;background:#E2E8F0;border-radius:2px;" id="prog-line-2"></div>
+          <div class="pipeline-progress__step" id="prog-eligibility" style="font-size:0.72rem; font-weight:700; color:#94A3B8; display:flex; align-items:center; gap:4px;">
+            <span style="width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;"></span>Eligibility
+          </div>
+        </div>
+
+        <div class="pipeline-container">
+
+          <!-- Stage 1: Extraction Agent -->
+          <div class="stage-card stage--extraction" id="stage-extraction">
+            <div class="stage-card__header">
+              <div class="stage-card__icon" aria-hidden="true">📄</div>
+              <div style="flex:1;">
+                <div class="stage-card__name">Agent 1: Extraction</div>
+                <div class="stage-card__role">Gemini Vision · Document field extraction · Confidence scoring</div>
+              </div>
+              <div id="status-extraction" aria-label="Extraction stage status">
+                <div class="spinner" aria-label="Waiting"></div>
+              </div>
+            </div>
+            <div class="stage-card__body" id="body-extraction">
+              <div id="extraction-fields"></div>
+            </div>
+          </div>
+
+          <!-- Stage 2: Validation Agent -->
+          <div class="stage-card stage--validation" id="stage-validation">
+            <div class="stage-card__header">
+              <div class="stage-card__icon" aria-hidden="true">⚙️</div>
+              <div style="flex:1;">
+                <div class="stage-card__name">Agent 2: Validation</div>
+                <div class="stage-card__role"><code>check_rule</code> tool calling · RAG text grounding · ChromaDB</div>
+              </div>
+              <div id="status-validation" aria-label="Validation stage status">
+                <div class="spinner" aria-label="Waiting"></div>
+              </div>
+            </div>
+            <div class="stage-card__body" id="body-validation">
+              <div id="rag-source-container"></div>
+              <div id="validation-reqs"></div>
+            </div>
+          </div>
+
+          <!-- Stage 3: Eligibility Agent -->
+          <div class="stage-card stage--eligibility" id="stage-eligibility">
+            <div class="stage-card__header">
+              <div class="stage-card__icon" aria-hidden="true">✅</div>
+              <div style="flex:1;">
+                <div class="stage-card__name">Agent 3: Eligibility</div>
+                <div class="stage-card__role">Final verdict synthesis · Plain-language explanation · Citations</div>
+              </div>
+              <div id="status-eligibility" aria-label="Eligibility stage status">
+                <div class="spinner" aria-label="Waiting"></div>
+              </div>
+            </div>
+            <div class="stage-card__body" id="body-eligibility">
+              <div id="verdict-container"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <button class="btn btn--ghost w-full hidden" id="reverify-btn" style="margin-top:12px;" onclick="startVerification()">
+          🔄 Re-run Verification
+        </button>
+      </div>
+
+    </section>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="gov-footer" role="contentinfo">
+  <div class="container">
+    <div class="gov-footer__bottom" style="border-top:none; padding-top:0;">
+      <div class="gov-footer__copy">© 2026 SetuAI — Citizen Scheme Discovery Engine</div>
+      <div class="gov-footer__source">
+        Data: <a href="https://myscheme.gov.in" target="_blank" rel="noopener">myScheme.gov.in</a>
+        &nbsp;•&nbsp; Powered by Gemini 2.5 Flash
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<script src="js/app.js"></script>
+<script src="js/animation.js"></script>
+</body>
+</html>

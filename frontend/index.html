@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SetuAI — India's AI-powered citizen scheme discovery engine. Find and verify eligibility for 4,600+ government schemes instantly.">
+  <title>SetuAI — AI Scheme Eligibility Engine for India</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .hero-brand { font-size:clamp(2.8rem,6vw,4.2rem); font-weight:900; letter-spacing:-0.04em; line-height:1.05; color:#fff; }
+    .hero-brand span { background:linear-gradient(135deg,#FF671F,#FFB347); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .hero-tagline { font-size:1.1rem; color:rgba(255,255,255,0.72); max-width:560px; margin:16px auto 36px; font-weight:400; line-height:1.65; }
+    .feature-pill { display:inline-flex; align-items:center; gap:6px; padding:5px 14px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:100px; font-size:0.78rem; font-weight:700; color:rgba(255,255,255,0.85); margin:4px; }
+    .section-label { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:var(--gov-blue-bright); margin-bottom:10px; display:block; }
+    .steps-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; }
+    .step-item { background:#fff; border:1.5px solid var(--border-subtle); border-radius:16px; padding:24px; position:relative; }
+    .step-item__num { position:absolute; top:-12px; left:20px; background:var(--gov-blue-bright); color:#fff; font-size:0.72rem; font-weight:800; padding:3px 12px; border-radius:100px; }
+    .step-item__icon { font-size:2rem; margin-bottom:12px; display:block; }
+    .step-item__title { font-size:0.95rem; font-weight:800; color:var(--gov-navy); margin-bottom:6px; }
+    .step-item__desc { font-size:0.82rem; color:var(--text-muted); line-height:1.55; }
+  </style>
+</head>
+<body>
+
+<header class="gov-topbar" role="banner">
+  <div class="gov-topbar__inner">
+    <div class="gov-topbar__left">
+      <span class="gov-topbar__flag" aria-hidden="true"></span>
+      <span>भारत सरकार &nbsp;|&nbsp; Government of India &nbsp;|&nbsp; National Informatics Centre</span>
+    </div>
+    <div class="gov-topbar__right">
+      <a href="#main-content">Skip to main content</a>
+      <button class="nav__lang-toggle" id="lang-toggle" aria-label="Switch language">ಕ / EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="notice-bar">
+  <div class="notice-bar__inner">
+    <span class="notice-bar__label">Live</span>
+    <span class="notice-bar__text">
+      ✅ 4,693 real schemes indexed · 3-Agent AI verification · Voice-guided onboarding in English &amp; ಕನ್ನಡ · Upload Aadhaar for instant profile extraction · Real SMS OTP · &nbsp;
+    </span>
+  </div>
+</div>
+
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav__inner">
+    <a href="/" class="nav__logo" aria-label="SetuAI Home">
+      <div class="nav__logo-badge" aria-hidden="true">🇮🇳</div>
+      <div>
+        <span class="nav__logo-title">SetuAI</span>
+        <span class="nav__logo-subtitle">Citizen Scheme Discovery</span>
+      </div>
+    </a>
+    <ul class="nav__links" role="list">
+      <li><a href="/" class="nav__link active" aria-current="page">Home</a></li>
+      <li><a href="schemes.html" class="nav__link">Browse Schemes</a></li>
+      <li><a href="schemes.html?category=Agriculture" class="nav__link">Agriculture</a></li>
+      <li><a href="schemes.html?category=Education" class="nav__link">Education</a></li>
+      <li><a href="onboarding.html" class="nav__link">Check Eligibility</a></li>
+      <li><a href="profile.html" class="nav__link" id="nav-profile-link" style="display:none;">My Profile</a></li>
+    </ul>
+    <div class="nav__actions">
+      <a href="onboarding.html" class="btn btn--primary btn--sm" id="nav-cta-onboard">⚡ Check Eligibility</a>
+      <a href="profile.html" class="btn btn--blue btn--sm" id="nav-cta-profile" style="display:none;">👤 My Profile</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main-content">
+
+<!-- ── HERO ── -->
+<section class="hero" aria-label="Hero">
+  <div class="container" style="text-align:center; position:relative; z-index:1;">
+    <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:28px;">
+      <span class="feature-pill">🏛️ 4,693 Real Government Schemes</span>
+      <span class="feature-pill">🤖 3 Specialized AI Agents</span>
+      <span class="feature-pill">📄 Instant Document Extraction</span>
+    </div>
+
+    <h1 class="hero-brand">
+      Discover every scheme<br>you <span>qualify for</span>
+    </h1>
+    <p class="hero-tagline">
+      Upload your Aadhaar. Our AI reads your documents, matches your profile against 4,693 real Central &amp; State schemes, and verifies your eligibility — in under 30 seconds.
+    </p>
+
+    <div class="hero__search-wrapper">
+      <div class="search-bar">
+        <button class="search-bar__mic" id="hero-mic" title="Voice search" aria-label="Voice search">🎙️</button>
+        <input type="search" class="search-bar__input" id="hero-search"
+          placeholder="Search schemes… 'PM Kisan', 'girl child scholarship', 'housing loan'"
+          aria-label="Search government schemes" autocomplete="off">
+        <span class="search-bar__icon" aria-hidden="true">🔍</span>
+      </div>
+      <div class="search-tags">
+        <span class="search-tag" tabindex="0" onclick="goSearch('PM Kisan')">🌾 PM-KISAN</span>
+        <span class="search-tag" tabindex="0" onclick="goSearch('Awas Yojana')">🏠 Awas Yojana</span>
+        <span class="search-tag" tabindex="0" onclick="goSearch('Scholarship')">🎓 Scholarship</span>
+        <span class="search-tag" tabindex="0" onclick="goSearch('Ayushman Bharat')">🏥 Ayushman</span>
+        <span class="search-tag" tabindex="0" onclick="goSearch('Pension')">👵 Pension</span>
+        <span class="search-tag" tabindex="0" onclick="goSearch('MUDRA loan')">💰 MUDRA</span>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat__num" id="stat-schemes"><span>4,693</span></div>
+        <div class="hero-stat__label">Real Schemes</div>
+      </div>
+      <div class="hero-stat-divider"></div>
+      <div class="hero-stat">
+        <div class="hero-stat__num"><span>3</span></div>
+        <div class="hero-stat__label">AI Agents</div>
+      </div>
+      <div class="hero-stat-divider"></div>
+      <div class="hero-stat">
+        <div class="hero-stat__num"><span>RAG</span></div>
+        <div class="hero-stat__label">Grounded Answers</div>
+      </div>
+      <div class="hero-stat-divider"></div>
+      <div class="hero-stat">
+        <div class="hero-stat__num"><span>&lt;30s</span></div>
+        <div class="hero-stat__label">Per Verification</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TRUST ── -->
+<div class="trust-strip">
+  <div class="trust-strip__inner">
+    <div class="trust-item"><div class="trust-item__icon">🏛️</div><span>Data from myScheme.gov.in</span></div>
+    <div class="trust-item"><div class="trust-item__icon">🤖</div><span>Gemini 2.5 Flash LLM</span></div>
+    <div class="trust-item"><div class="trust-item__icon">🔒</div><span>Documents Processed Locally</span></div>
+    <div class="trust-item"><div class="trust-item__icon">🎙️</div><span>Voice in English &amp; ಕನ್ನಡ</span></div>
+    <div class="trust-item"><div class="trust-item__icon">📱</div><span>Real SMS OTP Verification</span></div>
+  </div>
+</div>
+
+<!-- ── MYSCHEME OFFICIAL SPOTLIGHT BANNERS CAROUSEL ── -->
+<section class="myscheme-carousel-section" aria-label="Official Scheme Banners">
+  <div class="container">
+    <div class="myscheme-carousel-hd">
+      <div class="myscheme-carousel-title">
+        <span>🇮🇳</span> Official Government Spotlights &amp; Key Initiatives
+      </div>
+      <a href="schemes.html" class="btn btn--ghost btn--sm">View All Spotlight Schemes →</a>
+    </div>
+
+    <div class="myscheme-carousel" id="myscheme-carousel" onmouseenter="stopAutoSlide()" onmouseleave="startAutoSlide()">
+      <button class="myscheme-carousel__nav myscheme-carousel__nav--prev" onclick="prevSlide()" aria-label="Previous Slide">❮</button>
+
+      <div class="myscheme-carousel__track" id="myscheme-track">
+
+        <!-- SLIDE 1: PM Internship Scheme -->
+        <div class="myscheme-slide myscheme-slide--1">
+          <div class="slide-content">
+            <span class="slide-badge slide-badge--orange">🏛️ Ministry of Corporate Affairs</span>
+            <h2 class="slide-title">Prime Minister Internship Scheme</h2>
+            <p class="slide-subtitle">Paid internships in top companies across Bharat with monthly financial assistance and skill grants.</p>
+            <div class="slide-highlights">
+              <span class="slide-pill">💰 ₹9,000 Monthly Stipend</span>
+              <span class="slide-pill">🎁 ₹6,000 One-time Grant</span>
+              <span class="slide-pill">⏱️ 6 or 9 Months Duration</span>
+              <span class="slide-pill">🎓 Age 18–25 years</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <a href="onboarding.html" class="btn btn--primary btn--sm">⚡ Check My Eligibility →</a>
+              <span style="font-size:0.8rem; font-weight:800; color:#C2410C;">🔥 Round 3 is LIVE. Apply now!</span>
+            </div>
+          </div>
+          <div class="slide-visual">💼</div>
+        </div>
+
+        <!-- SLIDE 2: National Scholarship Portal on UMANG -->
+        <div class="myscheme-slide myscheme-slide--2">
+          <div class="slide-content">
+            <span class="slide-badge slide-badge--green">📱 MeitY &amp; Digital India</span>
+            <h2 class="slide-title">National Scholarship Portal (NSP) on UMANG</h2>
+            <p class="slide-subtitle">Students across India can now easily apply for Pre-Matric, Post-Matric &amp; Merit Scholarships directly from their smartphones.</p>
+            <div class="slide-highlights">
+              <span class="slide-pill">🎓 Pre &amp; Post Matric</span>
+              <span class="slide-pill">📲 UMANG App Integration</span>
+              <span class="slide-pill">💳 Direct Benefit Transfer (DBT)</span>
+            </div>
+            <a href="schemes.html?category=Education" class="btn btn--primary btn--sm">🚀 Explore Scholarships →</a>
+          </div>
+          <div class="slide-visual">🎓</div>
+        </div>
+
+        <!-- SLIDE 3: 11 Years of Digital India -->
+        <div class="myscheme-slide myscheme-slide--3">
+          <div class="slide-content">
+            <span class="slide-badge slide-badge--blue">🇮🇳 Digital India Flagship</span>
+            <h2 class="slide-title">11 Years of Digital India</h2>
+            <p class="slide-subtitle">Transforming citizen governance across villages and cities with direct paperless benefits and DigiLocker access.</p>
+            <div class="slide-highlights">
+              <span class="slide-pill">💵 ₹51+ Lakh Cr Transferred via DBT</span>
+              <span class="slide-pill">📂 70+ Crore DigiLocker Users</span>
+              <span class="slide-pill">📱 2,500+ Online Gov Services</span>
+            </div>
+            <a href="onboarding.html" class="btn btn--primary btn--sm">📄 Verify Profile with Aadhaar →</a>
+          </div>
+          <div class="slide-visual">⚡</div>
+        </div>
+
+        <!-- SLIDE 4: Vibrant Villages Programme -->
+        <div class="myscheme-slide myscheme-slide--4">
+          <div class="slide-content">
+            <span class="slide-badge slide-badge--purple">🏡 Ministry of Home Affairs</span>
+            <h2 class="slide-title">Vibrant Villages Programme</h2>
+            <p class="slide-subtitle">Comprehensive border village development providing housing, road infrastructure, solar electrification, and livelihood support.</p>
+            <div class="slide-highlights">
+              <span class="slide-pill">🏠 Housing &amp; Infrastructure</span>
+              <span class="slide-pill">⚡ Solar Electrification</span>
+              <span class="slide-pill">🏞️ Border Area Development</span>
+            </div>
+            <a href="schemes.html?category=Housing" class="btn btn--primary btn--sm">🏡 View Housing Schemes →</a>
+          </div>
+          <div class="slide-visual">🏔️</div>
+        </div>
+
+        <!-- SLIDE 5: Mann Ki Baat -->
+        <div class="myscheme-slide myscheme-slide--5">
+          <div class="slide-content">
+            <span class="slide-badge slide-badge--orange">🎙️ MyGov Citizen Portal</span>
+            <h2 class="slide-title">PM's Mann Ki Baat — Citizen Dialogue</h2>
+            <p class="slide-subtitle">Share your innovative ideas, scheme feedback, and community success stories directly with the Prime Minister.</p>
+            <div class="slide-highlights">
+              <span class="slide-pill">📞 Toll-Free 1800 11 7800</span>
+              <span class="slide-pill">💡 Community Ideas</span>
+              <span class="slide-pill">🎙️ Direct Citizen Feedback</span>
+            </div>
+            <a href="onboarding.html" class="btn btn--primary btn--sm">⚡ Start Scheme Discovery →</a>
+          </div>
+          <div class="slide-visual">🎙️</div>
+        </div>
+
+      </div>
+
+      <button class="myscheme-carousel__nav myscheme-carousel__nav--next" onclick="nextSlide()" aria-label="Next Slide">❯</button>
+    </div>
+
+    <!-- Dots -->
+    <div class="myscheme-carousel__dots" id="myscheme-dots">
+      <button class="myscheme-carousel__dot active" onclick="goToSlide(0)" aria-label="Slide 1"></button>
+      <button class="myscheme-carousel__dot" onclick="goToSlide(1)" aria-label="Slide 2"></button>
+      <button class="myscheme-carousel__dot" onclick="goToSlide(2)" aria-label="Slide 3"></button>
+      <button class="myscheme-carousel__dot" onclick="goToSlide(3)" aria-label="Slide 4"></button>
+      <button class="myscheme-carousel__dot" onclick="goToSlide(4)" aria-label="Slide 5"></button>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section style="background:#fff; padding:64px 0; border-top:1px solid var(--border-subtle);">
+  <div class="container">
+    <div style="text-align:center; margin-bottom:44px;">
+      <span class="section-label">Simple 4-step process</span>
+      <h2 style="font-size:clamp(1.5rem,3vw,2rem);">From document to eligible schemes in minutes</h2>
+    </div>
+    <div class="steps-row">
+      <div class="step-item">
+        <div class="step-item__num">Step 1</div>
+        <span class="step-item__icon">📱</span>
+        <div class="step-item__title">Register with Phone</div>
+        <div class="step-item__desc">Enter your name and mobile number. Receive a real OTP (or use demo mode).</div>
+      </div>
+      <div class="step-item">
+        <div class="step-item__num">Step 2</div>
+        <span class="step-item__icon">📄</span>
+        <div class="step-item__title">Upload Your Document</div>
+        <div class="step-item__desc">Upload your Aadhaar PDF, income certificate, or caste certificate. AI reads it instantly.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-item__num">Step 3</div>
+        <span class="step-item__icon">🤖</span>
+        <div class="step-item__title">AI Verifies Eligibility</div>
+        <div class="step-item__desc">3 agents: Extract → Validate (with tool calling) → Produce plain-language verdict with citations.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-item__num">Step 4</div>
+        <span class="step-item__icon">✅</span>
+        <div class="step-item__title">Apply Directly</div>
+        <div class="step-item__desc">Get matched schemes, see which ones you qualify for, and apply via official government portals.</div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:36px;">
+      <a href="onboarding.html" class="btn btn--primary btn--lg">⚡ Get Started Free →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── CATEGORIES ── -->
+<section class="category-section" id="categories">
+  <div class="container">
+    <div style="text-align:center; margin-bottom:36px;">
+      <span class="section-label">Browse by sector</span>
+      <h2>Find Schemes by Category</h2>
+      <p style="color:var(--text-muted); margin-top:8px; max-width:500px; margin-left:auto; margin-right:auto;">
+        4,693 schemes across 12+ sectors — all Central and State government welfare programmes.
+      </p>
+    </div>
+    <div class="category-grid">
+      <a href="schemes.html?category=Agriculture" class="cat-card" aria-label="Agriculture schemes">
+        <div class="cat-card__icon-wrapper">🌾</div>
+        <div class="cat-card__title">Agriculture &amp; Rural</div>
+        <div class="cat-card__count" id="cnt-agriculture">450+ Schemes</div>
+      </a>
+      <a href="schemes.html?category=Education" class="cat-card" aria-label="Education schemes">
+        <div class="cat-card__icon-wrapper">🎓</div>
+        <div class="cat-card__title">Education &amp; Learning</div>
+        <div class="cat-card__count" id="cnt-education">380+ Schemes</div>
+      </a>
+      <a href="schemes.html?category=Health" class="cat-card" aria-label="Health schemes">
+        <div class="cat-card__icon-wrapper">🏥</div>
+        <div class="cat-card__title">Health &amp; Wellness</div>
+        <div class="cat-card__count" id="cnt-health">290+ Schemes</div>
+      </a>
+      <a href="schemes.html?category=Housing" class="cat-card" aria-label="Housing schemes">
+        <div class="cat-card__icon-wrapper">🏠</div>
+        <div class="cat-card__title">Housing &amp; Shelter</div>
+        <div class="cat-card__count" id="cnt-housing">180+ Schemes</div>
+      </a>
+      <a href="schemes.html?category=Finance" class="cat-card" aria-label="Finance schemes">
+        <div class="cat-card__icon-wrapper">🏦</div>
+        <div class="cat-card__title">Banking &amp; Finance</div>
+        <div class="cat-card__count" id="cnt-finance">310+ Schemes</div>
+      </a>
+      <a href="schemes.html?category=Employment" class="cat-card" aria-label="Employment schemes">
+        <div class="cat-card__icon-wrapper">🛠️</div>
+        <div class="cat-card__title">Skills &amp; Employment</div>
+        <div class="cat-card__count" id="cnt-employment">240+ Schemes</div>
+      </a>
+      <a href="schemes.html?category=Social+Welfare" class="cat-card" aria-label="Social Welfare schemes">
+        <div class="cat-card__icon-wrapper">🤝</div>
+        <div class="cat-card__title">Social Welfare</div>
+        <div class="cat-card__count" id="cnt-social">520+ Schemes</div>
+      </a>
+      <a href="schemes.html?category=Women" class="cat-card" aria-label="Women schemes">
+        <div class="cat-card__icon-wrapper">👩</div>
+        <div class="cat-card__title">Women &amp; Child</div>
+        <div class="cat-card__count" id="cnt-women">210+ Schemes</div>
+      </a>
+    </div>
+    <div style="text-align:center; margin-top:28px;">
+      <a href="schemes.html" class="btn btn--ghost">View All 4,693 Schemes →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── AI PIPELINE ── -->
+<section style="background:#fff; padding:64px 0; border-top:1px solid var(--border-subtle);">
+  <div class="container">
+    <div style="text-align:center; margin-bottom:44px;">
+      <span class="section-label">Genuine multi-agent architecture</span>
+      <h2>How the AI Verification Works</h2>
+      <p style="color:var(--text-muted); max-width:560px; margin:10px auto 0;">
+        Three specialized agents run in sequence — not cosmetic labels, but each with a distinct role and its own LLM prompt.
+      </p>
+    </div>
+    <div class="howit-grid">
+      <div class="howit-step howit-step--blue">
+        <div class="howit-step__num">Agent 1</div>
+        <span class="howit-step__icon">📄</span>
+        <div class="howit-step__title">Extraction Agent</div>
+        <div class="howit-step__desc">Uses local PDF extraction + Gemini Vision to read your document. Extracts 13 fields (name, DOB, income, caste…) each with a confidence score.</div>
+      </div>
+      <div class="howit-step howit-step--purple">
+        <div class="howit-step__num">Agent 2</div>
+        <span class="howit-step__icon">⚙️</span>
+        <div class="howit-step__title">Validation Agent</div>
+        <div class="howit-step__desc">Autonomously calls <code>check_rule</code> tool via Gemini function calling for numeric checks. Grounds qualitative rules in real scheme text from ChromaDB.</div>
+      </div>
+      <div class="howit-step howit-step--green">
+        <div class="howit-step__num">Agent 3</div>
+        <span class="howit-step__icon">✅</span>
+        <div class="howit-step__title">Eligibility Agent</div>
+        <div class="howit-step__desc">Synthesises results into a plain-language verdict with exact citations from the scheme text. Tells you what you need to do next.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── POPULAR SCHEMES ── -->
+<section style="background:var(--bg-base); padding:64px 0; border-top:1px solid var(--border-subtle);">
+  <div class="container">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; flex-wrap:wrap; gap:12px;">
+      <div>
+        <span class="section-label">Live from database</span>
+        <h2 style="margin-top:0;">Recent Schemes</h2>
+      </div>
+      <a href="schemes.html" class="btn btn--ghost btn--sm">View All →</a>
+    </div>
+    <div class="schemes-grid" id="popular-grid">
+      <div class="skeleton" style="height:200px;"></div>
+      <div class="skeleton" style="height:200px;"></div>
+      <div class="skeleton" style="height:200px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="cta-section">
+  <div class="container" style="position:relative; z-index:1; text-align:center;">
+    <span class="section-label" style="color:#FFB347;">Start for free</span>
+    <h2 style="color:#fff; margin-bottom:14px;">Find your government entitlements today</h2>
+    <p style="color:rgba(255,255,255,0.7); margin-bottom:32px; max-width:500px; margin-left:auto; margin-right:auto;">
+      Register with your phone, upload one document, and see every scheme you qualify for — in 30 seconds.
+    </p>
+    <div style="display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;">
+      <a href="onboarding.html" class="btn btn--primary btn--lg">⚡ Check Eligibility Free</a>
+      <a href="schemes.html" class="btn btn--outline-white btn--lg">Browse All Schemes</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="gov-footer">
+  <div class="container">
+    <div class="gov-footer__top">
+      <div class="gov-footer__brand">
+        <div class="gov-footer__logo-text">🇮🇳 SetuAI — Citizen Scheme Discovery</div>
+        <div class="gov-footer__tagline">
+          AI-powered eligibility engine for Indian government welfare schemes. Scheme data sourced from
+          <a href="https://myscheme.gov.in" target="_blank" rel="noopener" style="color:#60A5FA;">myScheme.gov.in</a>
+          via HuggingFace dataset <code style="color:#93C5FD;">shrijayan/gov_myscheme</code>.
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge--blue" style="font-size:0.7rem;">Gemini 2.5 Flash</span>
+          <span class="badge badge--purple" style="font-size:0.7rem;">ChromaDB RAG</span>
+          <span class="badge badge--green" style="font-size:0.7rem;">FastAPI + SQLite</span>
+        </div>
+      </div>
+      <div>
+        <div class="gov-footer__col-title">Pages</div>
+        <ul class="gov-footer__links">
+          <li><a href="/">Home</a></li>
+          <li><a href="schemes.html">Browse Schemes</a></li>
+          <li><a href="onboarding.html">Check Eligibility</a></li>
+          <li><a href="profile.html">My Profile</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="gov-footer__col-title">Categories</div>
+        <ul class="gov-footer__links">
+          <li><a href="schemes.html?category=Agriculture">Agriculture</a></li>
+          <li><a href="schemes.html?category=Education">Education</a></li>
+          <li><a href="schemes.html?category=Health">Health</a></li>
+          <li><a href="schemes.html?category=Housing">Housing</a></li>
+          <li><a href="schemes.html?category=Social+Welfare">Social Welfare</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="gov-footer__bottom">
+      <div class="gov-footer__copy">© 2026 SetuAI — Built for Antigravity Hackathon · NDSAP open data licence</div>
+      <div class="gov-footer__source">
+        Data: <a href="https://myscheme.gov.in" target="_blank" rel="noopener">myScheme.gov.in</a> ·
+        <a href="https://huggingface.co/datasets/shrijayan/gov_myscheme" target="_blank" rel="noopener">HuggingFace</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+<script src="js/app.js"></script>
+<script>
+function goSearch(q) { location.href = 'schemes.html?search=' + encodeURIComponent(q); }
+document.getElementById('hero-search').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const q = e.target.value.trim(); if (q) goSearch(q); }
+});
+async function loadHomeData() {
+  try {
+    const cats = await app.api('/api/schemes/categories');
+    const catMap = {};
+    cats.forEach(c => { catMap[(c.category||'').toLowerCase()] = c.count; });
+    const mapping = {
+      'agriculture,rural & environment': 'cnt-agriculture',
+      'agriculture': 'cnt-agriculture',
+      'education & learning': 'cnt-education',
+      'education': 'cnt-education',
+      'health & wellness': 'cnt-health',
+      'health': 'cnt-health',
+      'housing': 'cnt-housing',
+      'banking, financial services and insurance': 'cnt-finance',
+      'finance': 'cnt-finance',
+      'skills & employment': 'cnt-employment',
+      'employment': 'cnt-employment',
+      'social welfare & empowerment': 'cnt-social',
+      'social welfare': 'cnt-social',
+      'women and child development': 'cnt-women',
+      'women': 'cnt-women',
+    };
+    Object.entries(catMap).forEach(([key, cnt]) => {
+      const id = mapping[key];
+      if (id) { const el = document.getElementById(id); if (el) el.textContent = cnt.toLocaleString('en-IN') + ' Schemes'; }
+    });
+    const total = cats.reduce((s, c) => s + c.count, 0);
+    if (total > 0) { const el = document.getElementById('stat-schemes'); if(el) el.innerHTML = '<span>' + total.toLocaleString('en-IN') + '</span>'; }
+  } catch (_) {}
+  try {
+    const data = await app.api('/api/schemes?per_page=6&page=1');
+    const grid = document.getElementById('popular-grid');
+    grid.innerHTML = '';
+    (data.schemes||[]).forEach(s => {
+      const card = document.createElement('article');
+      card.className = 'scheme-card';
+      const incTag = s.income_max ? `<span class="scheme-card__tag">💰 ≤ ₹${(s.income_max/100000).toFixed(1)}L</span>` : '';
+      const ageTag = s.age_min ? `<span class="scheme-card__tag">👤 ${s.age_min}+ yrs</span>` : '';
+      card.innerHTML = `
+        <div class="scheme-card__header">
+          <span class="scheme-card__dept">${s.department||'Govt. of India'}</span>
+          <span class="scheme-card__category-badge">${s.category||'General'}</span>
+        </div>
+        <div class="scheme-card__title">${s.name}</div>
+        <div class="scheme-card__desc">${s.description||'No summary available.'}</div>
+        <div class="scheme-card__tags">
+          <span class="scheme-card__tag">🏛️ ${s.state||'Central'}</span>${incTag}${ageTag}
+        </div>
+        <div class="scheme-card__footer">
+          <span class="scheme-card__verified">✅ Verified</span>
+          <a href="scheme-detail.html?id=${s.scheme_id}" class="btn btn--blue btn--sm">Check →</a>
+        </div>`;
+      card.addEventListener('click', e => { if(e.target.tagName!=='A') location.href='scheme-detail.html?id='+s.scheme_id; });
+      grid.appendChild(card);
+    });
+  } catch (_) {
+    document.getElementById('popular-grid').innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px 20px;">Backend not running. Start with: <code>python -m uvicorn backend.main:app --reload</code></p>';
+  }
+}
+
+// ── MYSCHEME CAROUSEL SLIDER LOGIC ──
+let currentSlide = 0;
+const totalSlides = 5;
+let autoSlideInterval = null;
+
+function goToSlide(n) {
+  currentSlide = (n + totalSlides) % totalSlides;
+  const track = document.getElementById('myscheme-track');
+  if (track) track.style.transform = 'translateX(-' + (currentSlide * 100) + '%)';
+  document.querySelectorAll('.myscheme-carousel__dot').forEach((dot, idx) => {
+    dot.classList.toggle('active', idx === currentSlide);
+  });
+}
+function nextSlide() { goToSlide(currentSlide + 1); }
+function prevSlide() { goToSlide(currentSlide - 1); }
+
+function startAutoSlide() {
+  stopAutoSlide();
+  autoSlideInterval = setInterval(nextSlide, 4500);
+}
+function stopAutoSlide() {
+  if (autoSlideInterval) clearInterval(autoSlideInterval);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadHomeData();
+  startAutoSlide();
+});
+</script>
+</body>
+</html>
